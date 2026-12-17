@@ -66,7 +66,7 @@ import org.springframework.core.env.MutablePropertySources;
 import org.springframework.http.*;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -253,7 +253,7 @@ public abstract class SpringLockssTestCase4 extends LockssTestCase4 {
     boolean isServiceAvailable = false;
 
     // Initialize the request to the REST service.
-    RestTemplate restTemplate = RestUtil.getRestTemplate();
+    RestClient restClient = RestUtil.getRestClient();
 
     // Initialize the request headers.
     HttpHeaders headers = new HttpHeaders();
@@ -269,8 +269,8 @@ public abstract class SpringLockssTestCase4 extends LockssTestCase4 {
 
     try {
       // Make the request to the REST service.
-      ResponseEntity<String> result = restTemplate.exchange(uri, HttpMethod.GET,
-	  new HttpEntity<String>(null, headers), String.class);
+      ResponseEntity<String> result = RestUtil.exchange(restClient, uri,
+	  HttpMethod.GET, new HttpEntity<String>(null, headers), String.class);
 
       // Get its response.
       int statusCode = result.getStatusCode().value();
@@ -518,8 +518,6 @@ public abstract class SpringLockssTestCase4 extends LockssTestCase4 {
   /**
    * Runs the Swagger-related tests.
    *
-   * @param restTemplate
-   *          A RestTemplate to be used to call the REST service.
    * @param url
    *          A String with the URL of the REST service.
    *
@@ -530,8 +528,8 @@ public abstract class SpringLockssTestCase4 extends LockssTestCase4 {
     log.debug3("url = " + url);
 
     // Perform the call to the REST service.
-    ResponseEntity<String> successResponse = RestUtil.getRestTemplate()
-	.exchange(url, HttpMethod.GET, null, String.class);
+    ResponseEntity<String> successResponse = RestUtil.exchange(
+	RestUtil.getRestClient(), url, HttpMethod.GET, null, String.class);
 
     // Check the status.
     HttpStatusCode statusCode = successResponse.getStatusCode();
